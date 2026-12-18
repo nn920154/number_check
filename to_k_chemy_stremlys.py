@@ -1,3 +1,6 @@
+
+import math
+
 class NumberAnalyzer:
     def __init__(self, number: int):
         # Инициализируем объект и сохраняем число внутри него
@@ -18,14 +21,12 @@ class NumberAnalyzer:
             print("Чётное: нет")
 
     def check_division(self, divider: int):
-        # Универсальный метод для проверки деления на любое число
         if self.number % divider == 0:
             print(f"Делится на {divider}: да")
         else:
             print(f"Делится на {divider}: нет")
 
     def _is_prime(self) -> bool:
-        # Нижнее подчеркивание говорит о том, что это внутренний метод класса
         if self.number <= 1:
             return False
         if self.number == 2:
@@ -43,33 +44,57 @@ class NumberAnalyzer:
         else:
             print("Простое число: нет")
 
+    # Проверяем, является ли число полным квадратом
+    def _is_perfect_square(self) -> bool:
+        if self.number < 0:
+            return False
+        root = math.isqrt(self.number)
+        return root * root == self.number
+
+    def check_perfect_square(self):
+        if self._is_perfect_square():
+            print("Полный квадрат: да")
+        else:
+            print("Полный квадрат: нет")
+
     def count_digits(self):
         count = len(str(abs(self.number)))
         print(f"Количество цифр: {count}")
 
     def run_all_checks(self):
-        # Метод-оркестратор, который запускает все проверки разом
         print(f"\nВаше число: {self.number}")
         self.check_sign()
         self.check_even_odd()
         self.check_division(3)
         self.check_division(5)
         self.check_prime()
+        self.check_perfect_square()
         self.count_digits()
 
 
 # --- Основная часть программы ---
 
 while True:
-    user_input = input("Введи свое число для проверки: ").strip()
-    try:
-        num = int(user_input)
-        break
-    except ValueError:
-        print("Введи целое число для проверки!")
+    while True:
+        user_input = input("Введи свое число для проверки: ").strip()
+        try:
+            num = int(user_input)
+            break
+        except ValueError:
+            print("Введи целое число для проверки!")
 
-# Создаем экземпляр нашего класса (объект) и передаем ему число
-analyzer = NumberAnalyzer(num)
+    # Создаем объект и запускаем анализ
+    analyzer = NumberAnalyzer(num)
+    analyzer.run_all_checks()
 
-# Запускаем все проверки одной строчкой
-analyzer.run_all_checks()
+    # Спрашиваем, нужно ли проверить еще одно число
+    while True:
+        answer = input("\nПроверить ещё одно число? (да/нет): ").strip().lower()
+
+        if answer == "да":
+            break
+        elif answer == "нет":
+            print("Работа программы завершена.")
+            exit()
+        else:
+            print("Введите 'да' или 'нет'.")
