@@ -1,30 +1,41 @@
 
+import argparse
+from datetime import datetime
 import math
+
+
+# Записываем информацию об ошибках в файл
+def log_error(error, message):
+    with open("errors.log", "a", encoding="utf-8") as file:
+        date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        file.write(f"[{date}] {type(error).__name__}:\n")
+        file.write(f"{error}\n")
+        file.write(f"Message: {message}\n\n")
+
 
 class NumberAnalyzer:
     def __init__(self, number: int):
-        # Инициализируем объект и сохраняем число внутри него
         self.number = number
 
     def check_sign(self):
         if self.number > 0:
-            print("Положительное: да")
+            print("Positive: Yes")
         elif self.number < 0:
-            print("Положительное: нет")
+            print("Positive: No")
         else:
-            print("0 является ни положительным, ни отрицательным числом!")
+            print("Positive: No")
 
     def check_even_odd(self):
         if self.number % 2 == 0:
-            print("Чётное: да")
+            print("Even: Yes")
         else:
-            print("Чётное: нет")
+            print("Even: No")
 
     def check_division(self, divider: int):
         if self.number % divider == 0:
-            print(f"Делится на {divider}: да")
+            print(f"Divisible by {divider}: Yes")
         else:
-            print(f"Делится на {divider}: нет")
+            print(f"Divisible by {divider}: No")
 
     def _is_prime(self) -> bool:
         if self.number <= 1:
@@ -33,6 +44,7 @@ class NumberAnalyzer:
             return True
         if self.number % 2 == 0:
             return False
+
         for i in range(3, int(self.number**0.5) + 1, 2):
             if self.number % i == 0:
                 return False
@@ -40,9 +52,9 @@ class NumberAnalyzer:
 
     def check_prime(self):
         if self._is_prime():
-            print("Простое число: да")
+            print("Prime: Yes")
         else:
-            print("Простое число: нет")
+            print("Prime: No")
 
     # Проверяем, является ли число полным квадратом
     def _is_perfect_square(self) -> bool:
@@ -53,16 +65,16 @@ class NumberAnalyzer:
 
     def check_perfect_square(self):
         if self._is_perfect_square():
-            print("Полный квадрат: да")
+            print("Perfect square: Yes")
         else:
-            print("Полный квадрат: нет")
+            print("Perfect square: No")
 
     def count_digits(self):
         count = len(str(abs(self.number)))
-        print(f"Количество цифр: {count}")
+        print(f"Number of digits: {count}")
 
+    # Запускаем все проверки сразу
     def run_all_checks(self):
-        print(f"\nВаше число: {self.number}")
         self.check_sign()
         self.check_even_odd()
         self.check_division(3)
@@ -72,29 +84,60 @@ class NumberAnalyzer:
         self.count_digits()
 
 
-# --- Основная часть программы ---
+# Настраиваем аргументы командной строки
+def main():
+    parser = argparse.ArgumentParser(
+        description="Number Analyzer - программа для проверки характеристик числа"
+    )
 
-while True:
-    while True:
-        user_input = input("Введи свое число для проверки: ").strip()
-        try:
-            num = int(user_input)
-            break
-        except ValueError:
-            print("Введи целое число для проверки!")
+    parser.add_argument("number", nargs="?", help="Число для анализа")
+    parser.add_argument("--prime", action="store_true",
+                        help="Проверить простоту числа")
+    parser.add_argument("--even", action="store_true",
+                        help="Проверить четность числа")
+    parser.add_argument("--square", action="store_true",
+                        help="Проверить полный квадрат")
+    parser.add_argument("--all", action="store_true",
+                        help="Выполнить все проверки")
 
-    # Создаем объект и запускаем анализ
-    analyzer = NumberAnalyzer(num)
-    analyzer.run_all_checks()
+    # Получаем переданные аргументы
+    args, unknown = parser.parse_known_args()
 
-    # Спрашиваем, нужно ли проверить еще одно число
-    while True:
-        answer = input("\nПроверить ещё одно число? (да/нет): ").strip().lower()
+    try:
+        # Проверяем неизвестные аргументы
+        if unknown:
+            raise ValueError(f"Неизвестные аргументы: {' '.join(unknown)}")
 
-        if answer == "да":
-            break
-        elif answer == "нет":
-            print("Работа программы завершена.")
-            exit()
+        # Проверяем наличие числа
+        if args.number is None:
+            raise ValueError("Необходимо указать число для анализа")
+
+        number = int(args.number)
+
+        # Проверяем, выбрал ли пользователь хотя бы одну проверку
+        if not (args.prime or args.even or args.square or args.all):
+            raise ValueError("Необходимо выбрать параметр анализа")
+
+        analyzer = NumberAnalyzer(number)
+
+        print(f"\nNumber: {number}")
+
+        # Выполняем выбранные проверки
+        if args.all:
+            analyzer.run_all_checks()
         else:
-            print("Введите 'да' или 'нет'.")
+            if args.prime:
+                analyzer.check_prime()
+            if args.even:
+                analyzer.check_even_odd()
+            if args.square:
+                analyzer.check_perfect_square()
+
+    except (ValueError, TypeError) as error:
+        log_error(error, "Error while analyzing the number")
+        print(f"Ошибка: {error}")
+        print("Подробности записаны в errors.log")
+
+
+if __name__ == "__main__":
+    main()
